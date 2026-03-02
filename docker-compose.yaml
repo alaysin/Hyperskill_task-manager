@@ -1,0 +1,41 @@
+name: hyper-task-manager
+
+services:
+  task-manager-db:
+    image: mongo:6.0.8
+    container_name: task-manager-db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    ports:
+      - 27017:27017
+    volumes:
+      - task-manager-data:/data/db
+    networks:
+      - task-manager-network
+    env_file:
+      - .env
+
+  task-manager-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: task-manager-app
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      MONGO_HOST_NAME: task-manager-db
+      MONGO_PORT_NUMBER: 27017
+    ports:
+      - 8000:8000
+    networks:
+      - task-manager-network
+    depends_on:
+      - task-manager-db
+    env_file:
+      - .env
+
+volumes:
+  task-manager-data:
+networks:
+  task-manager-network:
